@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# BkashClone
-=======
 # bKash Clone
 
 A local-first Flutter learning project. No remote API is used.
@@ -11,12 +8,13 @@ The app is organized by feature. Each feature that needs business logic should c
 
 ```text
 lib/
-  app/                 App root and configuration
+  app/                 App root, routing, and dependency composition
   core/
+    appdatabase/       SQLite database and schema
     errors/            Shared failures and error hooks
     gen/               Generated asset references (do not edit)
-    storage/           Local persistence abstraction and adapter
     theme/             App colors and Material theme
+    widgets/           Reusable app-wide widgets
   features/
     <feature>/
       data/
@@ -35,9 +33,8 @@ flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 ```
 
-Use `flutter pub run build_runner watch` while iterating on assets.
+Run `dart run build_runner watch` while iterating on assets.
 
 ## Local persistence
 
-Features should depend on the `LocalStorage` interface and receive its adapter from the app composition root. The current adapter uses `SharedPreferencesAsync` for simple non-sensitive values. It is suitable for preferences and a demo session flag; it must not store a real PIN or other secrets.
->>>>>>> dc9a777 (feat: Initlizie the project)
+The auth feature uses the SQLite database in `lib/core/appdatabase/`. It stores one registered user's name and phone number on the device. PIN persistence and verification are not implemented; the PIN field is presentation only until its local demo behavior is specified.
