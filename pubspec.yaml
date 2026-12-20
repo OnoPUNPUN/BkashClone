@@ -1,0 +1,44 @@
+name: bkash_clone
+description: "A local-first Flutter bKash clone."
+
+publish_to: "none"
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  bloc: ^9.1.0
+  equatable: ^2.0.7
+  flutter_bloc: ^9.1.4
+  shared_preferences: ^2.5.6
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+  build_runner: ^2.17.2
+  flutter_gen_runner: ^5.15.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/logos/
+
+  fonts:
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-VariableFont_wght.ttf
+        - asset: assets/fonts/Montserrat-Italic-VariableFont_wght.ttf
+          style: italic
+
+flutter_gen:
+  output: lib/core/gen/
+  line_length: 100
