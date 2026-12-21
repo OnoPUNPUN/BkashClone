@@ -32,3 +32,20 @@ final class AuthRegistrationFailure extends AuthState {
   @override
   List<Object?> get props => [message];
 }
+
+final class AuthLoginInProgress extends AuthState {
+  const AuthLoginInProgress();
+}
+
+final class AuthLoginSuccess extends AuthState {
+  const AuthLoginSuccess();
+}
+
+final class AuthLoginFailure extends AuthState {
+  const AuthLoginFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

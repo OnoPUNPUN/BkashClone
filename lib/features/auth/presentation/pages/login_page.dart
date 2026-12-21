@@ -1,8 +1,13 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../bloc/auth_bloc.dart';
+import '../bloc/auth_events.dart';
+import '../bloc/auth_state.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/fingerprint_icon_button.dart';
 
@@ -80,12 +85,20 @@ class _LoginPageState extends State<LoginPage> {
       _showDemoMessage('Please enter your 5-digit bKash PIN.');
       return;
     }
-    _showDemoMessage('Local PIN verification is not configured yet.');
+    context.read<AuthBloc>().add(LoginRequested(pin: _pinController.text));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocListener<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state is AuthLoginSuccess) {
+          context.go('/home');
+        } else if (state case AuthLoginFailure(:final message)) {
+          _showDemoMessage(message);
+        }
+      },
+      child: Scaffold(
       backgroundColor: AppColors.surface,
       resizeToAvoidBottomInset: true,
       body: SafeArea(
@@ -208,6 +221,7 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

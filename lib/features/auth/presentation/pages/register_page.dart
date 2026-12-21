@@ -22,11 +22,13 @@ class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _pinController = TextEditingController();
 
   @override
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
+    _pinController.dispose();
     super.dispose();
   }
 
@@ -36,6 +38,7 @@ class _RegisterPageState extends State<RegisterPage> {
       RegisterRequested(
         name: _nameController.text,
         phone: _phoneController.text,
+        pin: _pinController.text,
       ),
     );
   }
@@ -108,6 +111,24 @@ class _RegisterPageState extends State<RegisterPage> {
                           if (value == null ||
                               !RegExp(r'^01\d{9}$').hasMatch(value)) {
                             return 'Enter an 11-digit phone number starting with 01';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 22),
+                      AppTextField(
+                        controller: _pinController,
+                        label: 'bKash PIN',
+                        hint: '5-digit PIN',
+                        keyboardType: TextInputType.number,
+                        obscureText: true,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(5),
+                        ],
+                        validator: (value) {
+                          if (value == null || !RegExp(r'^\d{5}$').hasMatch(value)) {
+                            return 'Enter a 5-digit bKash PIN';
                           }
                           return null;
                         },
