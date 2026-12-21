@@ -11,6 +11,46 @@
 
 import 'package:flutter/widgets.dart';
 
+class $AssetsIconsGen {
+  const $AssetsIconsGen();
+
+  /// File path: assets/icons/envelope_simple.svg
+  String get envelopeSimple => 'assets/icons/envelope_simple.svg';
+
+  /// File path: assets/icons/envelope_simple_fill.svg
+  String get envelopeSimpleFill => 'assets/icons/envelope_simple_fill.svg';
+
+  /// File path: assets/icons/house.svg
+  String get house => 'assets/icons/house.svg';
+
+  /// File path: assets/icons/house_fill.svg
+  String get houseFill => 'assets/icons/house_fill.svg';
+
+  /// File path: assets/icons/magnifying_glass.svg
+  String get magnifyingGlass => 'assets/icons/magnifying_glass.svg';
+
+  /// File path: assets/icons/magnifying_glass_bold.svg
+  String get magnifyingGlassBold => 'assets/icons/magnifying_glass_bold.svg';
+
+  /// File path: assets/icons/qr_code.svg
+  String get qrCode => 'assets/icons/qr_code.svg';
+
+  /// File path: assets/icons/qr_code_fill.svg
+  String get qrCodeFill => 'assets/icons/qr_code_fill.svg';
+
+  /// List of all assets
+  List<String> get values => [
+    envelopeSimple,
+    envelopeSimpleFill,
+    house,
+    houseFill,
+    magnifyingGlass,
+    magnifyingGlassBold,
+    qrCode,
+    qrCodeFill,
+  ];
+}
+
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
@@ -503,6 +543,7 @@ class $AssetsLogosGen {
 }
 
 abstract final class Assets {
+  static const $AssetsIconsGen icons = $AssetsIconsGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
   static const $AssetsLogosGen logos = $AssetsLogosGen();
 }

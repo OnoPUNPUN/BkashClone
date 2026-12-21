@@ -1,3 +1,4 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +6,9 @@ import '../core/di/injection_container.dart';
 import '../features/auth/domain/use_cases/get_registered_user.dart';
 import '../features/auth/presentation/pages/login_page.dart';
 import '../features/auth/presentation/pages/register_page.dart';
+import '../features/home/presentation/bloc/home_bloc.dart';
+import '../features/home/presentation/bloc/home_events.dart';
+import '../features/home/presentation/pages/home_page.dart';
 
 GoRouter createAppRouter() {
   return GoRouter(
@@ -39,6 +43,13 @@ GoRouter createAppRouter() {
         path: '/login',
         builder: (context, state) =>
             LoginPage(phone: state.uri.queryParameters['phone'] ?? ''),
+      ),
+      GoRoute(
+        path: '/home',
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<HomeBloc>()..add(const HomeStarted()),
+          child: const HomePage(),
+        ),
       ),
     ],
   );

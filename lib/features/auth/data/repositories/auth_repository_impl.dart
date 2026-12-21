@@ -22,6 +22,7 @@ final class AuthRepositoryImpl implements AuthRepository {
   Future<AppUser> register({
     required String name,
     required String phone,
+    required String pin,
   }) async {
     if (await getRegisteredUser() != null) {
       throw const UnexpectedFailure(
@@ -29,9 +30,22 @@ final class AuthRepositoryImpl implements AuthRepository {
       );
     }
     try {
-      return await _localDataSource.insertUser(name: name, phone: phone);
+      return await _localDataSource.insertUser(
+        name: name,
+        phone: phone,
+        pin: pin,
+      );
     } on DatabaseException catch (error) {
       throw StorageFailure('Could not register this user', cause: error);
     }
+  }
+
+  @override
+  Future<bool> verifyPin(String pin) async {
+    final user = await getRegisteredUser();
+    if (user == null) {
+      throw const UnexpectedFailure('No registered user found on this device.');
+    }
+    return user.pin == pin;
   }
 }

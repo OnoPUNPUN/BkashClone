@@ -1,0 +1,145 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_bottom_navbar.dart';
+import '../bloc/home_bloc.dart';
+import '../bloc/home_events.dart';
+import '../bloc/home_state.dart';
+import '../widgets/home_app_bar.dart';
+import '../widgets/home_carousel_section.dart';
+import '../widgets/horizontal_items_section.dart';
+import '../widgets/more_services_section.dart';
+import '../widgets/offers_section.dart';
+import '../widgets/promo_banner_section.dart';
+import '../widgets/services_grid_section.dart';
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  void _showActionMessage(BuildContext context, String label) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('$label selected')));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<HomeBloc, HomeState>(
+      builder: (context, state) {
+        return switch (state) {
+          HomeInitial() || HomeLoading() => const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          ),
+          HomeError(:final message) => Scaffold(
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      message,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () =>
+                          context.read<HomeBloc>().add(const HomeStarted()),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          HomeLoaded() => _HomeLoadedScaffold(
+            state: state,
+            onAction: (label) => _showActionMessage(context, label),
+          ),
+        };
+      },
+    );
+  }
+}
+
+class _HomeLoadedScaffold extends StatelessWidget {
+  const _HomeLoadedScaffold({
+    required this.state,
+    required this.onAction,
+  });
+
+  final HomeLoaded state;
+  final ValueChanged<String> onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final feed = state.feed;
+    final bloc = context.read<HomeBloc>();
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      extendBody: true,
+      appBar: HomeAppBar(
+        userName: feed.userName,
+        avatarPath: feed.userAvatarPath,
+        balance: feed.balance,
+        onRewardTap: () => onAction('Rewards'),
+        onLogoTap: () => onAction('Menu'),
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            ServicesGridSection(
+              primaryServices: feed.primaryServices,
+              extraServices: feed.extraServices,
+              isExpanded: state.isServicesExpanded,
+              onToggleExpand: () => bloc.add(const HomeServicesExpandToggled()),
+              onServiceTap: (item) => onAction(item.title),
+            ),
+            const SizedBox(height: 14),
+            HorizontalItemsSection(
+              title: 'My bKash',
+              items: feed.myBkashItems,
+              onItemTap: (item) => onAction(item.title),
+            ),
+            HomeCarouselSection(
+              banners: feed.carouselBanners,
+              currentIndex: state.carouselIndex,
+              onPageChanged: (index) =>
+                  bloc.add(HomeCarouselPageChanged(index)),
+            ),
+            HorizontalItemsSection(
+              title: 'Suggestions',
+              items: feed.suggestions,
+              onItemTap: (item) => onAction(item.title),
+            ),
+            const SizedBox(height: 10),
+            OffersSection(
+              offers: feed.offers,
+              seeAllAssetPath: feed.seeAllOffersAssetPath,
+              onSeeAllTap: () => onAction('All Offers'),
+              onOfferTap: (offer) => onAction(offer.title),
+            ),
+            const SizedBox(height: 10),
+            MoreServicesSection(
+              services: feed.moreServices,
+              onServiceTap: (item) => onAction(item.title),
+            ),
+            PromoBannerSection(
+              promo: feed.promo,
+              onBannerTap: () => onAction('Campaign Banner'),
+              onLearnMoreTap: () => onAction(feed.promo.ctaLabel),
+            ),
+            const SizedBox(height: 96),
+          ],
+        ),
+      ),
+      bottomNavigationBar: AppBottomNavbar(
+        currentIndex: state.navIndex,
+        onTap: (index) => bloc.add(HomeNavTabChanged(index)),
+      ),
+    );
+  }
+}

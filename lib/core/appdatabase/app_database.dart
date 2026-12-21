@@ -6,7 +6,7 @@ final class AppDatabase {
 
   static final AppDatabase instance = AppDatabase._();
   static const _databaseName = 'bkash_clone.db';
-  static const _databaseVersion = 1;
+  static const _databaseVersion = 3;
 
   Database? _database;
 
@@ -22,9 +22,23 @@ final class AppDatabase {
             id INTEGER PRIMARY KEY CHECK (id = 1),
             name TEXT NOT NULL,
             phone TEXT NOT NULL UNIQUE,
+            pin TEXT NOT NULL DEFAULT '12345',
+            balance REAL NOT NULL DEFAULT 10000.0,
             created_at TEXT NOT NULL
           )
         ''');
+      },
+      onUpgrade: (database, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await database.execute(
+            'ALTER TABLE users ADD COLUMN balance REAL NOT NULL DEFAULT 10000.0',
+          );
+        }
+        if (oldVersion < 3) {
+          await database.execute(
+            "ALTER TABLE users ADD COLUMN pin TEXT NOT NULL DEFAULT '12345'",
+          );
+        }
       },
     );
     _database = opened;
