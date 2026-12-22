@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_bottom_action_bar.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_events.dart';
@@ -215,58 +216,14 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
             ),
-            _LoginNextBar(
+            AppBottomActionBar(
+              label: 'Next',
               enabled: _isPinComplete,
               onPressed: _submitPin,
             ),
           ],
         ),
       ),
-      ),
-    );
-  }
-}
-
-class _LoginNextBar extends StatelessWidget {
-  const _LoginNextBar({
-    required this.enabled,
-    required this.onPressed,
-  });
-
-  final bool enabled;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: enabled ? AppColors.primary : const Color(0xFF8E8E93),
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-        child: Container(
-          width: double.infinity,
-          height: 52,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Next',
-                style: TextStyle(
-                  color: AppColors.textOnPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              Icon(
-                Icons.arrow_forward,
-                color: AppColors.textOnPrimary,
-                size: 22,
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

@@ -1,18 +1,22 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'app_router.dart';
 import '../core/di/injection_container.dart';
-import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../core/theme/app_theme.dart';
+import '../features/auth/presentation/bloc/auth_bloc.dart';
+import '../features/home/presentation/bloc/home_bloc.dart';
+import 'app_router.dart';
 
 class BkashCloneApp extends StatelessWidget {
   const BkashCloneApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => sl<AuthBloc>(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<AuthBloc>()),
+        BlocProvider(create: (_) => sl<HomeBloc>()),
+      ],
       child: MaterialApp.router(
         title: 'bKash',
         debugShowCheckedModeBanner: false,

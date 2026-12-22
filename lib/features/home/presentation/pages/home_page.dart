@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -14,8 +15,19 @@ import '../widgets/offers_section.dart';
 import '../widgets/promo_banner_section.dart';
 import '../widgets/services_grid_section.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<HomeBloc>().add(const HomeStarted());
+  }
 
   void _showActionMessage(BuildContext context, String label) {
     ScaffoldMessenger.of(context)
@@ -96,7 +108,13 @@ class _HomeLoadedScaffold extends StatelessWidget {
               extraServices: feed.extraServices,
               isExpanded: state.isServicesExpanded,
               onToggleExpand: () => bloc.add(const HomeServicesExpandToggled()),
-              onServiceTap: (item) => onAction(item.title),
+              onServiceTap: (item) {
+                if (item.title == 'Send Money') {
+                  context.push('/send-money');
+                } else {
+                  onAction(item.title);
+                }
+              },
             ),
             const SizedBox(height: 14),
             HorizontalItemsSection(

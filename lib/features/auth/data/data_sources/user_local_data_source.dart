@@ -37,4 +37,14 @@ final class UserLocalDataSource {
       balance: initialBalance,
     );
   }
+
+  Future<void> updateBalance(double newBalance) async {
+    final database = await _appDatabase.database;
+    await database.update(
+      'users',
+      {'balance': newBalance},
+      where: 'id = ?',
+      whereArgs: [1],
+    );
+  }
 }
