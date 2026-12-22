@@ -11,6 +11,16 @@
 
 import 'package:flutter/widgets.dart';
 
+class $AssetsAnimationsGen {
+  const $AssetsAnimationsGen();
+
+  /// File path: assets/animations/send_money_animation.lottie
+  String get sendMoneyAnimation => 'assets/animations/send_money_animation.lottie';
+
+  /// List of all assets
+  List<String> get values => [sendMoneyAnimation];
+}
+
 class $AssetsIconsGen {
   const $AssetsIconsGen();
 
@@ -543,6 +553,7 @@ class $AssetsLogosGen {
 }
 
 abstract final class Assets {
+  static const $AssetsAnimationsGen animations = $AssetsAnimationsGen();
   static const $AssetsIconsGen icons = $AssetsIconsGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
   static const $AssetsLogosGen logos = $AssetsLogosGen();

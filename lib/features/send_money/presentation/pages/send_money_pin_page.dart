@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/gen/assets.gen.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_lottie_transition_screen.dart';
 import '../../../home/presentation/bloc/home_bloc.dart';
 import '../../../home/presentation/bloc/home_events.dart';
 import '../bloc/send_money_bloc.dart';
@@ -45,6 +47,7 @@ class _SendMoneyPinPageState extends State<SendMoneyPinPage> {
 
   void _openConfirmDialog(BuildContext context, SendMoneyState state) {
     final bloc = context.read<SendMoneyBloc>();
+    final navigator = Navigator.of(context);
     bloc.add(const SendMoneyStatusCleared());
 
     showDialog<void>(
@@ -54,16 +57,26 @@ class _SendMoneyPinPageState extends State<SendMoneyPinPage> {
         onConfirmHoldComplete: () {
           Navigator.of(dialogContext).pop();
           bloc.add(const SendMoneyConfirmed());
-          showDialog<void>(
-            context: context,
-            barrierDismissible: false,
-            builder: (successContext) => BlocProvider.value(
-              value: bloc,
-              child: SendMoneySuccessDialog(
-                onBackToHome: () {
-                  context.read<HomeBloc>().add(const HomeStarted());
-                  Navigator.of(successContext).pop();
-                  context.go('/home');
+          navigator.push(
+            MaterialPageRoute<void>(
+              builder: (animContext) => AppLottieTransitionScreen(
+                assetPath: Assets.animations.sendMoneyAnimation,
+                onCompleted: () {
+                  Navigator.of(animContext).pop();
+                  showDialog<void>(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (successContext) => BlocProvider.value(
+                      value: bloc,
+                      child: SendMoneySuccessDialog(
+                        onBackToHome: () {
+                          context.read<HomeBloc>().add(const HomeStarted());
+                          Navigator.of(successContext).pop();
+                          context.go('/home');
+                        },
+                      ),
+                    ),
+                  );
                 },
               ),
             ),
