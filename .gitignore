@@ -48,6 +48,7 @@ app.*.map.json
 .widget_preview/
 
 _de/
+_de2/
 
 .agents/
 skills-lock.json
