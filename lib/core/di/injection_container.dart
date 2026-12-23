@@ -25,10 +25,12 @@ import '../../features/send_money/domain/use_cases/get_send_money_contacts.dart'
 import '../../features/send_money/presentation/bloc/send_money_bloc.dart';
 import '../appdatabase/app_database.dart';
 import '../appdatabase/transaction_database.dart';
+import '../network/internet_checker.dart';
 
 final sl = GetIt.instance;
 
 void configureDependencies() {
+  sl.registerLazySingleton<InternetChecker>(() => const InternetChecker());
   sl.registerLazySingleton<AppDatabase>(() => AppDatabase.instance);
   sl.registerLazySingleton<UserLocalDataSource>(
     () => UserLocalDataSource(sl<AppDatabase>()),

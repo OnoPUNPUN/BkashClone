@@ -12,8 +12,13 @@ import '../features/send_money/presentation/bloc/send_money_bloc.dart';
 import '../features/send_money/presentation/bloc/send_money_events.dart';
 import '../features/send_money/presentation/pages/send_money_page.dart';
 
-GoRouter createAppRouter() {
+GoRouter createAppRouter({
+  GlobalKey<NavigatorState>? navigatorKey,
+  List<NavigatorObserver>? observers,
+}) {
   return GoRouter(
+    navigatorKey: navigatorKey,
+    observers: observers,
     initialLocation: '/',
     redirect: (context, state) async {
       final user = await sl<GetRegisteredUser>()();
