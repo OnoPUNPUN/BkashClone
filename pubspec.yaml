@@ -50,4 +50,12 @@ flutter_gen:
   output: lib/core/gen/
   line_length: 100
 
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icons/icon_full.png" # white bird on solid pink
+  remove_alpha_ios: true
+  adaptive_icon_background: "#D12053"
+  adaptive_icon_foreground: "assets/icons/icon_fg.png" # white bird, transparent
+  adaptive_icon_foreground_inset: 25
 #dart run build_runner build --delete-conflicting-outputs
