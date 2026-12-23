@@ -11,6 +11,32 @@ import '../bloc/inbox_state.dart';
 import '../widgets/transaction_details_sheet.dart';
 import '../widgets/transaction_list_tile.dart';
 
+class InboxAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const InboxAppBar({this.onMenuTap, super.key});
+
+  final VoidCallback? onMenuTap;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBar(
+      backgroundColor: AppColors.primary,
+      centerTitle: true,
+      automaticallyImplyLeading: false,
+      title: const Text('Inbox'),
+      actions: [
+        IconButton(
+          onPressed: onMenuTap,
+          icon: Assets.images.logo.image(width: 28, height: 28),
+          tooltip: 'Menu',
+        ),
+      ],
+    );
+  }
+}
+
 class InboxPage extends StatefulWidget {
   const InboxPage({required this.onBackToHome, super.key});
 
@@ -23,6 +49,30 @@ class InboxPage extends StatefulWidget {
 class _InboxPageState extends State<InboxPage> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: _scaffoldKey,
+      backgroundColor: AppColors.background,
+      endDrawer: const AppDrawer(),
+      appBar: InboxAppBar(
+        onMenuTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+      ),
+      body: InboxBody(onBackToHome: widget.onBackToHome),
+    );
+  }
+}
+
+class InboxBody extends StatefulWidget {
+  const InboxBody({required this.onBackToHome, super.key});
+
+  final VoidCallback onBackToHome;
+
+  @override
+  State<InboxBody> createState() => _InboxBodyState();
+}
+
+class _InboxBodyState extends State<InboxBody> {
   @override
   void initState() {
     super.initState();
@@ -42,68 +92,50 @@ class _InboxPageState extends State<InboxPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: AppColors.background,
-      endDrawer: const AppDrawer(),
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        centerTitle: true,
-        automaticallyImplyLeading: false,
-        title: const Text('Inbox'),
-        actions: [
-          IconButton(
-            onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
-            icon: Assets.images.logo.image(width: 28, height: 28),
-            tooltip: 'Menu',
+    return DefaultTabController(
+      length: 2,
+      child: Column(
+        children: [
+          Container(
+            margin: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(6),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 4,
+                ),
+              ],
+            ),
+            child: const TabBar(
+              indicatorColor: AppColors.primary,
+              labelColor: AppColors.primary,
+              unselectedLabelColor: AppColors.textSecondary,
+              indicatorSize: TabBarIndicatorSize.tab,
+              labelStyle: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+              tabs: [
+                Tab(text: 'Transactions'),
+                Tab(text: 'Notifications'),
+              ],
+            ),
+          ),
+          Expanded(
+            child: TabBarView(
+              children: [
+                _TransactionsTab(
+                  onTap: (tx) => _openDetails(context, tx),
+                ),
+                _NotificationsTab(onBackToHome: widget.onBackToHome),
+              ],
+            ),
           ),
         ],
-      ),
-      body: DefaultTabController(
-        length: 2,
-        child: Column(
-          children: [
-            Container(
-              margin: const EdgeInsets.fromLTRB(14, 14, 14, 0),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(6),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 4,
-                  ),
-                ],
-              ),
-              child: const TabBar(
-                indicatorColor: AppColors.primary,
-                labelColor: AppColors.primary,
-                unselectedLabelColor: AppColors.textSecondary,
-                indicatorSize: TabBarIndicatorSize.tab,
-                labelStyle: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-                tabs: [
-                  Tab(text: 'Transactions'),
-                  Tab(text: 'Notifications'),
-                ],
-              ),
-            ),
-            Expanded(
-              child: TabBarView(
-                children: [
-                  _TransactionsTab(
-                    onTap: (tx) => _openDetails(context, tx),
-                  ),
-                  _NotificationsTab(onBackToHome: widget.onBackToHome),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
