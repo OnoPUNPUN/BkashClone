@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_bottom_navbar.dart';
+import '../../../inbox/presentation/bloc/inbox_bloc.dart';
+import '../../../inbox/presentation/bloc/inbox_events.dart';
+import '../../../inbox/presentation/pages/inbox_page.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_events.dart';
 import '../bloc/home_state.dart';
@@ -89,74 +92,87 @@ class _HomeLoadedScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final feed = state.feed;
     final bloc = context.read<HomeBloc>();
+    final isInbox = state.navIndex == 3;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       extendBody: true,
-      appBar: HomeAppBar(
-        userName: feed.userName,
-        avatarPath: feed.userAvatarPath,
-        balance: feed.balance,
-        onRewardTap: () => onAction('Rewards'),
-        onLogoTap: () => onAction('Menu'),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            ServicesGridSection(
-              primaryServices: feed.primaryServices,
-              extraServices: feed.extraServices,
-              isExpanded: state.isServicesExpanded,
-              onToggleExpand: () => bloc.add(const HomeServicesExpandToggled()),
-              onServiceTap: (item) {
-                if (item.title == 'Send Money') {
-                  context.push('/send-money');
-                } else {
-                  onAction(item.title);
-                }
-              },
+      appBar: isInbox
+          ? null
+          : HomeAppBar(
+              userName: feed.userName,
+              avatarPath: feed.userAvatarPath,
+              balance: feed.balance,
+              onRewardTap: () => onAction('Rewards'),
+              onLogoTap: () => onAction('Menu'),
             ),
-            const SizedBox(height: 14),
-            HorizontalItemsSection(
-              title: 'My bKash',
-              items: feed.myBkashItems,
-              onItemTap: (item) => onAction(item.title),
+      body: isInbox
+          ? InboxPage(
+              onBackToHome: () => bloc.add(const HomeNavTabChanged(0)),
+            )
+          : SingleChildScrollView(
+              child: Column(
+                children: [
+                  ServicesGridSection(
+                    primaryServices: feed.primaryServices,
+                    extraServices: feed.extraServices,
+                    isExpanded: state.isServicesExpanded,
+                    onToggleExpand: () =>
+                        bloc.add(const HomeServicesExpandToggled()),
+                    onServiceTap: (item) {
+                      if (item.title == 'Send Money') {
+                        context.push('/send-money');
+                      } else {
+                        onAction(item.title);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  HorizontalItemsSection(
+                    title: 'My bKash',
+                    items: feed.myBkashItems,
+                    onItemTap: (item) => onAction(item.title),
+                  ),
+                  HomeCarouselSection(
+                    banners: feed.carouselBanners,
+                    currentIndex: state.carouselIndex,
+                    onPageChanged: (index) =>
+                        bloc.add(HomeCarouselPageChanged(index)),
+                  ),
+                  HorizontalItemsSection(
+                    title: 'Suggestions',
+                    items: feed.suggestions,
+                    onItemTap: (item) => onAction(item.title),
+                  ),
+                  const SizedBox(height: 10),
+                  OffersSection(
+                    offers: feed.offers,
+                    seeAllAssetPath: feed.seeAllOffersAssetPath,
+                    onSeeAllTap: () => onAction('All Offers'),
+                    onOfferTap: (offer) => onAction(offer.title),
+                  ),
+                  const SizedBox(height: 10),
+                  MoreServicesSection(
+                    services: feed.moreServices,
+                    onServiceTap: (item) => onAction(item.title),
+                  ),
+                  PromoBannerSection(
+                    promo: feed.promo,
+                    onBannerTap: () => onAction('Campaign Banner'),
+                    onLearnMoreTap: () => onAction(feed.promo.ctaLabel),
+                  ),
+                  const SizedBox(height: 96),
+                ],
+              ),
             ),
-            HomeCarouselSection(
-              banners: feed.carouselBanners,
-              currentIndex: state.carouselIndex,
-              onPageChanged: (index) =>
-                  bloc.add(HomeCarouselPageChanged(index)),
-            ),
-            HorizontalItemsSection(
-              title: 'Suggestions',
-              items: feed.suggestions,
-              onItemTap: (item) => onAction(item.title),
-            ),
-            const SizedBox(height: 10),
-            OffersSection(
-              offers: feed.offers,
-              seeAllAssetPath: feed.seeAllOffersAssetPath,
-              onSeeAllTap: () => onAction('All Offers'),
-              onOfferTap: (offer) => onAction(offer.title),
-            ),
-            const SizedBox(height: 10),
-            MoreServicesSection(
-              services: feed.moreServices,
-              onServiceTap: (item) => onAction(item.title),
-            ),
-            PromoBannerSection(
-              promo: feed.promo,
-              onBannerTap: () => onAction('Campaign Banner'),
-              onLearnMoreTap: () => onAction(feed.promo.ctaLabel),
-            ),
-            const SizedBox(height: 96),
-          ],
-        ),
-      ),
       bottomNavigationBar: AppBottomNavbar(
         currentIndex: state.navIndex,
-        onTap: (index) => bloc.add(HomeNavTabChanged(index)),
+        onTap: (index) {
+          if (index == 3) {
+            context.read<InboxBloc>().add(const InboxStarted());
+          }
+          bloc.add(HomeNavTabChanged(index));
+        },
       ),
     );
   }

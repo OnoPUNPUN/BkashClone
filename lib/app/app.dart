@@ -5,6 +5,7 @@ import '../core/di/injection_container.dart';
 import '../core/theme/app_theme.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/home/presentation/bloc/home_bloc.dart';
+import '../features/inbox/presentation/bloc/inbox_bloc.dart';
 import 'app_router.dart';
 
 class BkashCloneApp extends StatelessWidget {
@@ -16,6 +17,7 @@ class BkashCloneApp extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => sl<AuthBloc>()),
         BlocProvider(create: (_) => sl<HomeBloc>()),
+        BlocProvider(create: (_) => sl<InboxBloc>()),
       ],
       child: MaterialApp.router(
         title: 'bKash',

@@ -7,6 +7,7 @@ import '../features/auth/domain/use_cases/get_registered_user.dart';
 import '../features/auth/presentation/pages/login_page.dart';
 import '../features/auth/presentation/pages/register_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
+import '../features/inbox/presentation/pages/inbox_page.dart';
 import '../features/send_money/presentation/bloc/send_money_bloc.dart';
 import '../features/send_money/presentation/bloc/send_money_events.dart';
 import '../features/send_money/presentation/pages/send_money_page.dart';
@@ -55,6 +56,11 @@ GoRouter createAppRouter() {
           create: (_) => sl<SendMoneyBloc>()..add(const SendMoneyStarted()),
           child: const SendMoneyPage(),
         ),
+      ),
+      GoRoute(
+        path: '/inbox',
+        builder: (context, state) =>
+            InboxPage(onBackToHome: () => context.go('/home')),
       ),
     ],
   );

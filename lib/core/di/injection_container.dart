@@ -12,6 +12,11 @@ import '../../features/home/data/repositories/home_repository_impl.dart';
 import '../../features/home/domain/repositories/home_repository.dart';
 import '../../features/home/domain/use_cases/get_home_feed.dart';
 import '../../features/home/presentation/bloc/home_bloc.dart';
+import '../../features/inbox/data/data_sources/transaction_local_data_source.dart';
+import '../../features/inbox/data/repositories/transaction_repository_impl.dart';
+import '../../features/inbox/domain/repositories/transaction_repository.dart';
+import '../../features/inbox/domain/use_cases/get_transactions.dart';
+import '../../features/inbox/presentation/bloc/inbox_bloc.dart';
 import '../../features/send_money/data/data_sources/send_money_local_data_source.dart';
 import '../../features/send_money/data/repositories/send_money_repository_impl.dart';
 import '../../features/send_money/domain/repositories/send_money_repository.dart';
@@ -19,6 +24,7 @@ import '../../features/send_money/domain/use_cases/execute_send_money.dart';
 import '../../features/send_money/domain/use_cases/get_send_money_contacts.dart';
 import '../../features/send_money/presentation/bloc/send_money_bloc.dart';
 import '../appdatabase/app_database.dart';
+import '../appdatabase/transaction_database.dart';
 
 final sl = GetIt.instance;
 
@@ -54,6 +60,20 @@ void configureDependencies() {
   );
   sl.registerFactory<HomeBloc>(() => HomeBloc(sl<GetHomeFeed>()));
 
+  sl.registerLazySingleton<TransactionDatabase>(
+    () => TransactionDatabase.instance,
+  );
+  sl.registerLazySingleton<TransactionLocalDataSource>(
+    () => TransactionLocalDataSourceImpl(sl<TransactionDatabase>()),
+  );
+  sl.registerLazySingleton<TransactionRepository>(
+    () => TransactionRepositoryImpl(sl<TransactionLocalDataSource>()),
+  );
+  sl.registerLazySingleton<GetTransactions>(
+    () => GetTransactions(sl<TransactionRepository>()),
+  );
+  sl.registerFactory<InboxBloc>(() => InboxBloc(sl<GetTransactions>()));
+
   sl.registerLazySingleton<SendMoneyLocalDataSource>(
     () => const SendMoneyLocalDataSourceImpl(),
   );
@@ -61,6 +81,7 @@ void configureDependencies() {
     () => SendMoneyRepositoryImpl(
       sl<SendMoneyLocalDataSource>(),
       sl<UserLocalDataSource>(),
+      sl<TransactionRepository>(),
     ),
   );
   sl.registerLazySingleton<GetSendMoneyContacts>(

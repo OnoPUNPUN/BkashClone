@@ -1,7 +1,10 @@
 import 'dart:math';
 
 import '../../../../core/errors/app_failure.dart';
+import '../../../../core/gen/assets.gen.dart';
 import '../../../auth/data/data_sources/user_local_data_source.dart';
+import '../../../inbox/domain/entities/app_transaction.dart';
+import '../../../inbox/domain/repositories/transaction_repository.dart';
 import '../../domain/entities/send_money_contact.dart';
 import '../../domain/entities/send_money_purpose.dart';
 import '../../domain/entities/send_money_receipt.dart';
@@ -12,10 +15,12 @@ class SendMoneyRepositoryImpl implements SendMoneyRepository {
   const SendMoneyRepositoryImpl(
     this._localDataSource,
     this._userLocalDataSource,
+    this._transactionRepository,
   );
 
   final SendMoneyLocalDataSource _localDataSource;
   final UserLocalDataSource _userLocalDataSource;
+  final TransactionRepository _transactionRepository;
 
   @override
   Future<List<SendMoneyContact>> getContacts() async {
@@ -64,15 +69,33 @@ class SendMoneyRepositoryImpl implements SendMoneyRepository {
     final newBalance = user.balance - total;
     await _userLocalDataSource.updateBalance(newBalance);
 
+    final now = DateTime.now();
+    final txId = _generateTransactionId();
+    final normalizedReference = reference.isEmpty ? 'N/A' : reference;
+
+    await _transactionRepository.saveTransaction(
+      AppTransaction(
+        title: 'Send Money',
+        account: '${recipient.name} (${recipient.phone})',
+        transactionId: txId,
+        amount: amount,
+        charge: charge,
+        reference: normalizedReference,
+        iconPath: Assets.images.sendMoney.path,
+        isDebit: true,
+        createdAt: now,
+      ),
+    );
+
     return SendMoneyReceipt(
       recipient: recipient,
       amount: amount,
       charge: charge,
       total: total,
       newBalance: newBalance,
-      reference: reference.isEmpty ? 'N/A' : reference,
-      transactionId: _generateTransactionId(),
-      timestamp: DateTime.now(),
+      reference: normalizedReference,
+      transactionId: txId,
+      timestamp: now,
     );
   }
 
