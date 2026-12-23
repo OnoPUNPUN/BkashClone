@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/common/widgets/app_drawer.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_bottom_navbar.dart';
 import '../../../inbox/presentation/bloc/inbox_bloc.dart';
@@ -79,7 +80,7 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-class _HomeLoadedScaffold extends StatelessWidget {
+class _HomeLoadedScaffold extends StatefulWidget {
   const _HomeLoadedScaffold({
     required this.state,
     required this.onAction,
@@ -89,14 +90,25 @@ class _HomeLoadedScaffold extends StatelessWidget {
   final ValueChanged<String> onAction;
 
   @override
+  State<_HomeLoadedScaffold> createState() => _HomeLoadedScaffoldState();
+}
+
+class _HomeLoadedScaffoldState extends State<_HomeLoadedScaffold> {
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  @override
   Widget build(BuildContext context) {
+    final state = widget.state;
+    final onAction = widget.onAction;
     final feed = state.feed;
     final bloc = context.read<HomeBloc>();
     final isInbox = state.navIndex == 3;
 
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: AppColors.background,
       extendBody: true,
+      endDrawer: AppDrawer(onItemTap: onAction),
       appBar: isInbox
           ? null
           : HomeAppBar(
@@ -104,7 +116,7 @@ class _HomeLoadedScaffold extends StatelessWidget {
               avatarPath: feed.userAvatarPath,
               balance: feed.balance,
               onRewardTap: () => onAction('Rewards'),
-              onLogoTap: () => onAction('Menu'),
+              onLogoTap: () => _scaffoldKey.currentState?.openEndDrawer(),
             ),
       body: isInbox
           ? InboxPage(

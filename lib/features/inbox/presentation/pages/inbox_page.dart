@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/common/widgets/app_drawer.dart';
 import '../../../../core/gen/assets.gen.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/app_transaction.dart';
@@ -20,6 +21,8 @@ class InboxPage extends StatefulWidget {
 }
 
 class _InboxPageState extends State<InboxPage> {
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+
   @override
   void initState() {
     super.initState();
@@ -40,16 +43,19 @@ class _InboxPageState extends State<InboxPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: AppColors.background,
+      endDrawer: const AppDrawer(),
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         centerTitle: true,
         automaticallyImplyLeading: false,
         title: const Text('Inbox'),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 14),
-            child: Assets.images.logo.image(width: 28, height: 28),
+          IconButton(
+            onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+            icon: Assets.images.logo.image(width: 28, height: 28),
+            tooltip: 'Menu',
           ),
         ],
       ),
