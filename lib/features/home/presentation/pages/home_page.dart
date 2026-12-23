@@ -110,7 +110,9 @@ class _HomeLoadedScaffoldState extends State<_HomeLoadedScaffold> {
       extendBody: true,
       endDrawer: AppDrawer(onItemTap: onAction),
       appBar: isInbox
-          ? null
+          ? InboxAppBar(
+              onMenuTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+            )
           : HomeAppBar(
               userName: feed.userName,
               avatarPath: feed.userAvatarPath,
@@ -119,7 +121,7 @@ class _HomeLoadedScaffoldState extends State<_HomeLoadedScaffold> {
               onLogoTap: () => _scaffoldKey.currentState?.openEndDrawer(),
             ),
       body: isInbox
-          ? InboxPage(
+          ? InboxBody(
               onBackToHome: () => bloc.add(const HomeNavTabChanged(0)),
             )
           : SingleChildScrollView(
