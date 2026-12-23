@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/utils/transaction_charge_calculator.dart';
 import '../../domain/entities/send_money_contact.dart';
 import '../../domain/entities/send_money_purpose.dart';
 import '../../domain/entities/send_money_receipt.dart';
@@ -47,10 +48,15 @@ class SendMoneyState extends Equatable {
   final SendMoneyReceipt? receipt;
   final String? errorMessage;
 
-  double get effectiveCharge => isPriyoAdded ? 0.0 : charge;
+  double get calculatedCharge =>
+      TransactionChargeCalculator.calculateSendMoneyCharge(amount);
+  double get effectiveCharge => isPriyoAdded ? 0.0 : calculatedCharge;
   double get total => amount + effectiveCharge;
   double get projectedNewBalance => availableBalance - total;
-  bool get isAmountValid => amount > 0 && total <= availableBalance;
+  bool get isAmountWithinBalance => amount <= availableBalance;
+  bool get isAmountValid =>
+      amount >= TransactionChargeCalculator.minSendMoneyAmount &&
+      total <= availableBalance;
 
   SendMoneyState copyWith({
     SendMoneyStatus? status,

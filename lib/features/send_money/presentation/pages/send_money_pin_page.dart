@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/common/widgets/app_toast.dart';
 import '../../../../core/gen/assets.gen.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_lottie_transition_screen.dart';
@@ -95,10 +96,12 @@ class _SendMoneyPinPageState extends State<SendMoneyPinPage> {
           _openConfirmDialog(context, state);
         } else if (state.status == SendMoneyStatus.failure &&
             state.errorMessage != null) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+          final message = state.errorMessage!;
           context.read<SendMoneyBloc>().add(const SendMoneyStatusCleared());
+          if (message == "You don't have enough balance") {
+            Navigator.of(context).pop();
+          }
+          AppToast.error(context, message);
         }
       },
       child: Scaffold(

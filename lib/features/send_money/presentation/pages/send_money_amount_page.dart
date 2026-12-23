@@ -2,8 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/common/widgets/app_toast.dart';
 import '../../../../core/gen/assets.gen.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/transaction_charge_calculator.dart';
 import '../../../../core/widgets/app_bottom_action_bar.dart';
 import '../bloc/send_money_bloc.dart';
 import '../bloc/send_money_events.dart';
@@ -30,16 +32,12 @@ class _SendMoneyAmountPageState extends State<SendMoneyAmountPage> {
   }
 
   void _proceed(SendMoneyState state) {
-    if (state.amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter an amount.')),
-      );
+    if (state.amount > state.availableBalance) {
+      AppToast.error(context, "You don't have enough balance");
       return;
     }
-    if (state.total > state.availableBalance) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Insufficient balance for this transfer.')),
-      );
+    if (state.amount < TransactionChargeCalculator.minSendMoneyAmount) {
+      AppToast.error(context, 'Send money minimum amount is 100 Tk');
       return;
     }
 
@@ -206,7 +204,7 @@ class _SendMoneyAmountPageState extends State<SendMoneyAmountPage> {
               ),
               AppBottomActionBar(
                 label: 'Proceed',
-                enabled: state.isAmountValid,
+                enabled: state.isAmountWithinBalance,
                 onPressed: () => _proceed(state),
               ),
             ],

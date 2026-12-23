@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:toastification/toastification.dart';
 
 import '../core/di/injection_container.dart';
 import '../core/network/internet_checker.dart';
@@ -50,16 +51,18 @@ class _BkashCloneAppState extends State<BkashCloneApp> {
         BlocProvider(create: (_) => sl<HomeBloc>()),
         BlocProvider(create: (_) => sl<InboxBloc>()),
       ],
-      child: MaterialApp.router(
-        title: 'bKash',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        routerConfig: _router,
-        builder: (context, child) => InternetGuard(
-          key: _guardKey,
-          checker: sl<InternetChecker>(),
-          navigatorKey: _navigatorKey,
-          child: child ?? const SizedBox.shrink(),
+      child: ToastificationWrapper(
+        child: MaterialApp.router(
+          title: 'bKash',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          routerConfig: _router,
+          builder: (context, child) => InternetGuard(
+            key: _guardKey,
+            checker: sl<InternetChecker>(),
+            navigatorKey: _navigatorKey,
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
       ),
     );

@@ -119,16 +119,25 @@ final class SendMoneyBloc extends Bloc<SendMoneyEvent, SendMoneyState> {
   ) async {
     try {
       final isValid = await _repository.verifyPin(event.pin);
-      if (isValid) {
-        emit(state.copyWith(status: SendMoneyStatus.pinVerified));
-      } else {
+      if (!isValid) {
         emit(
           state.copyWith(
             status: SendMoneyStatus.failure,
             errorMessage: 'Incorrect bKash PIN. Please try again.',
           ),
         );
+        return;
       }
+      if (state.total > state.availableBalance) {
+        emit(
+          state.copyWith(
+            status: SendMoneyStatus.failure,
+            errorMessage: "You don't have enough balance",
+          ),
+        );
+        return;
+      }
+      emit(state.copyWith(status: SendMoneyStatus.pinVerified));
     } catch (error) {
       emit(
         state.copyWith(
